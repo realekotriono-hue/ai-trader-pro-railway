@@ -70,7 +70,7 @@ function render(s) {
   $('confidence').textContent = s.signal.confidence + '%';
   document.querySelector('.confidence-ring').style.background = `conic-gradient(${s.signal.side === 'BUY' ? 'var(--green)' : 'var(--red)'} 0 ${s.signal.confidence}%,#18334b ${s.signal.confidence}% 100%)`;
   $('confidenceLabel').textContent = s.signal.status==='WAITING_ENTRY'?'Waiting for Entry':s.signal.status==='OPEN'?'Entry Hit':s.signal.status==='NO_SETUP'?'No Valid Zone':s.signal.confidence >= 80 ? 'High Confidence' : s.signal.confidence >= 70 ? 'Valid Setup' : 'Watch';
-  $('entry').textContent = s.signal.status==='NO_SETUP'?'—':s.signal.entryZone ? px(s.signal.entryZone.low)+' – '+px(s.signal.entryZone.high) : px(s.signal.entry); $('sl').textContent = s.signal.status==='NO_SETUP'?'—':px(s.signal.sl); $('tp1').textContent = s.signal.status==='NO_SETUP'?'—':px(s.signal.tp1); $('tp2').textContent = s.signal.status==='NO_SETUP'?'—':px(s.signal.tp2); $('rr').textContent = s.signal.status==='WAITING_ENTRY'?'WAITING ENTRY':s.signal.status==='OPEN'?'ENTRY HIT':s.signal.rr;
+  $('entry').textContent = s.signal.status==='NO_SETUP'?'—':(s.signal.orderType||`${s.signal.side}_LIMIT`)+ ' @ ' + px(s.signal.entry) + (s.signal.entryZone ? ' · POI '+px(s.signal.entryZone.low)+'–'+px(s.signal.entryZone.high) : ''); $('sl').textContent = s.signal.status==='NO_SETUP'?'—':px(s.signal.sl); $('tp1').textContent = s.signal.status==='NO_SETUP'?'—':px(s.signal.tp1); $('tp2').textContent = s.signal.status==='NO_SETUP'?'—':px(s.signal.tp2); $('rr').textContent = s.signal.status==='WAITING_ENTRY'?'WAITING ENTRY':s.signal.status==='OPEN'?'ENTRY HIT':s.signal.rr;
   $('reasonText').textContent = s.signal.reason;
   $('mtfRows').innerHTML = s.analysis.mtf.map(r => `<tr><td><b>${r.tf}</b></td><td class="${r.bias === 'Bullish' ? 'green' : r.bias === 'Bearish' ? 'red' : ''}">${r.bias} ${r.structure}</td><td class="${r.signal === 'BUY' ? 'green' : r.signal === 'SELL' ? 'red' : ''}">${r.signal === 'BUY' ? '↑' : r.signal === 'SELL' ? '↓' : '•'} ${r.signal}</td></tr>`).join('');
   $('checks').innerHTML = s.analysis.checks.map(c => `<div class="check-row"><span>${esc(c.name)}</span><b class="${c.ok?'green':''}">${c.ok ? '✓ ' : '— '}${esc(c.value)}</b></div>`).join('');
@@ -154,7 +154,7 @@ function renderModule(section) {
   if (section === 'signals') {
     html = `${sectionHeader('AI Signals','Review the current setup and re-run the weighted signal scoring engine.')}
       <div class="module-grid two">
-        <article class="card module-card signal-focus"><div class="signal-big ${s.signal.side==='BUY'?'buy':'sell'}">${s.signal.side==='BUY'?'↑':'↓'} ${s.signal.side}</div><div class="confidence-big">${s.signal.confidence}%<small>Current confidence</small></div><div class="metric-list"><div><span>Entry</span><b>${px(s.signal.entry)}</b></div><div><span>SL</span><b>${px(s.signal.sl)}</b></div><div><span>TP 1</span><b>${px(s.signal.tp1)}</b></div><div><span>TP 2</span><b>${px(s.signal.tp2)}</b></div><div><span>RR</span><b>${esc(s.signal.rr)}</b></div></div><button class="primary module-btn" id="runScoring">Run Agent Scoring</button></article>
+        <article class="card module-card signal-focus"><div class="signal-big ${s.signal.side==='BUY'?'buy':'sell'}">${s.signal.side==='BUY'?'↑':'↓'} ${s.signal.side}</div><div class="confidence-big">${s.signal.confidence}%<small>Current confidence</small></div><div class="metric-list"><div><span>Limit Order</span><b>${s.signal.orderType||`${s.signal.side}_LIMIT`} @ ${px(s.signal.entry)}</b></div><div><span>SL</span><b>${px(s.signal.sl)}</b></div><div><span>TP 1</span><b>${px(s.signal.tp1)}</b></div><div><span>TP 2</span><b>${px(s.signal.tp2)}</b></div><div><span>RR</span><b>${esc(s.signal.rr)}</b></div></div><button class="primary module-btn" id="runScoring">Run Agent Scoring</button></article>
         <article class="card module-card"><h3>Why this signal?</h3><p class="module-copy">${esc(s.signal.reason)}</p><div class="score-result" id="scoreResult"><span>Scoring engine ready.</span></div><h3>Required filters</h3><div class="check-list">${s.analysis.checks.map(c=>`<div><span>${esc(c.name)}</span><b class="${c.ok?'green':'red'}">${c.ok?'VALID':'NOT VALID'}</b></div>`).join('')}</div></article>
       </div>`;
   }
@@ -174,10 +174,10 @@ function renderModule(section) {
           <div><span>Net Result</span><b>${Number(s.stats.netR||0)>=0?'+':''}${Number(s.stats.netR||0).toFixed(2)}R</b></div>
         </div></article>
         <article class="card module-card span2"><h3>Tracking Rules</h3><div class="policy-box">
-          <div><span>Entry</span><b>AI signal candle close</b></div><div><span>Stop Loss</span><b>SL level from analysis</b></div>
+          <div><span>Order Type</span><b>BUY LIMIT / SELL LIMIT at fixed POI price</b></div><div><span>Stop Loss</span><b>SL level from analysis</b></div>
           <div><span>Take Profit</span><b>TP2 (2R target)</b></div><div><span>Confidence filter</span><b>70% minimum</b></div>
           <div><span>Ambiguous candle</span><b>SL first (conservative)</b></div>
-        </div><p class="module-copy">The Railway server monitors XAUUSD and BTCUSD M3 in the background every 60 seconds, so signal tracking does not depend on keeping the dashboard open. Results are simulated, not broker fills or realized account P/L.</p></article>
+        </div><p class="module-copy">The Railway server monitors XAUUSD and BTCUSD on M5/M15 every 60 seconds. Pending BUY LIMIT / SELL LIMIT setups are simulated only: no market orders, no chasing price, and a fill is recorded only after the exact limit price is touched on a later candle. Results are not broker fills or realized account P/L.</p></article>
       </div>`;
   }
 
