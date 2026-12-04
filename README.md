@@ -15,7 +15,9 @@ Dashboard tetap disajikan dari `public/`, API dipasang pada `/api/*`, dan migras
 ## Environment variables
 
 - `DATABASE_URL` — wajib untuk data bridge, jurnal, command dan migrasi.
-- `ADMIN_API_KEY` — wajib untuk membuat token MT5 dan mengirim perintah live.
+- `ADMIN_API_KEY` — wajib untuk endpoint admin.
+- `TELEGRAM_BOT_TOKEN` — token bot dari @BotFather untuk mengirim notifikasi.
+- `TELEGRAM_CHAT_ID` — ID chat/grup tujuan notifikasi. Tambahkan kedua variabel ini di Railway → service backend → Variables; jangan simpan token di GitHub.
 - `PORT` — otomatis disediakan Railway.
 - `PGSSLMODE=disable` — hanya untuk PostgreSQL lokal tanpa SSL.
 
