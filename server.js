@@ -75,8 +75,13 @@ async function runSignalMonitor() {
   signalMonitorRunning = true;
   try {
     for (const symbol of ['XAUUSD','BTCUSD']) {
-      try { await trackAiSignals(await publicMarket(symbol,'M3')); }
-      catch (error) { console.error('AI signal monitor failed for',symbol,error.message); }
+      for (const timeframe of ['M5','M15']) {
+        try {
+          const market = await publicMarket(symbol,timeframe);
+          await persistMarketZones(market);
+          await trackAiSignals(market);
+        } catch (error) { console.error('AI signal monitor failed for',symbol,timeframe,error.message); }
+      }
     }
   } finally { signalMonitorRunning = false; }
 }
@@ -91,7 +96,7 @@ try {
       void runSignalMonitor();
       const monitor = setInterval(runSignalMonitor, 60000);
       monitor.unref?.();
-      console.log('AI market/zone monitor enabled (M1/M3/M5/M15, XAUUSD + BTCUSD, every 60s); paper signal tracking on M3.');
+      console.log('AI market/zone monitor enabled (M5/M15, XAUUSD + BTCUSD, every 60s); entry tracking restricted to M5/M15.');
     }
   });
 } catch (err) {
