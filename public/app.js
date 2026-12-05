@@ -58,7 +58,7 @@ function render(s) {
   if ($('instrumentName')) $('instrumentName').textContent = s.symbol === 'BTCUSD' ? 'Bitcoin / US Dollar' : 'Gold / US Dollar';
   if ($('liveNotice')) {
     const tg = s.signalTracking?.telegramConfigured ? 'Telegram notifications are configured.' : 'Telegram bot credentials are still required to enable notifications.';
-    $('liveNotice').innerHTML = `<span>API SIGNAL MODE</span> ${esc(s.symbol)} · ${esc(s.timeframe)} · ${esc(s.provider)}. No MT5 connection or broker execution is used. Signals from 70% confidence are tracked against later candles; ${esc(tg)}`;
+    $('liveNotice').innerHTML = `<span>API SIGNAL MODE</span> ${esc(s.symbol)} · ${esc(s.timeframe)} · ${esc(s.provider||'Waiting for market data')}. No MT5 connection or broker execution is used. Signals from 70% confidence are tracked against later candles; ${esc(tg)}`;
   }
   $('signalSymbol').textContent = `${s.symbol} · ${s.timeframe}`;
   $('ohlc').innerHTML = `O ${px(s.market.open)} &nbsp; H ${px(s.market.high)} &nbsp; L ${px(s.market.low)} &nbsp; C ${px(s.market.close)} &nbsp; <b class="${s.market.change >= 0 ? 'green' : 'red'}">${s.market.change >= 0 ? '+' : ''}${Number(s.market.change).toFixed(2)}</b>`;
@@ -137,8 +137,9 @@ function sectionHeader(title, subtitle) {
 }
 
 function renderModule(section) {
-  if (!snapshot) return;
-  const s = snapshot;
+  // Settings must remain accessible even when the market-data API is temporarily unavailable.
+  if (!snapshot && section !== 'settings') return;
+  const s = snapshot || {};
   const page = $('modulePage');
   let html = '';
 
@@ -198,7 +199,7 @@ function renderModule(section) {
 
   if (section === 'settings') {
     html = `${sectionHeader('Settings','Preferences and live market connections.')}
-      <div class="module-grid two"><article class="card module-card"><h3>Trading Preferences</h3><label class="module-field">Default Timeframe<select id="defaultTf"><option ${s.timeframe==='M5'?'selected':''}>M5</option><option ${s.timeframe==='M15'?'selected':''}>M15</option></select></label><label class="module-field">Live Risk (%)<input id="settingsRisk" type="number" min="0.1" max="3" step="0.1" value="${localStorage.getItem('riskPct')||1}"></label><label class="module-field">Minimum Confidence<input id="settingsConfidence" type="number" min="80" max="100" value="${localStorage.getItem('minConfidence')||80}"></label><button class="primary module-btn" id="saveSettings">Save Settings</button></article><article class="card module-card"><h3>Connections</h3><div class="connection-row"><span><i class="dot ok"></i>Railway API</span><b class="green">Connected</b></div><div class="connection-row"><span><i class="dot ok"></i>Market Data API</span><b class="green">Active</b></div><div class="connection-row"><span>Broker Execution</span><b>Disabled · Paper Mode</b></div><div class="connection-row"><span>Telegram Alerts</span><b>${s.signalTracking?.telegramConfigured?'Configured':'Needs credentials'}</b></div><div class="connection-row"><span>Active Market Source</span><b>${esc(s.provider)}</b></div><div class="connection-row"><span>Broker Execution</span><b class="${s.bridge.executionCapable?'green':''}">${s.bridge.executionCapable?'Armed in MT5':'Not armed'}</b></div><div class="connection-row"><span>AI Model</span><b>${esc(s.model?.version||'2.0-live')}</b></div><div class="notice compact">Entry alerts are sent to Telegram when a new signal with at least 70% confidence is recorded. Broker execution remains disabled.</div><button class="secondary module-btn" id="testTelegram" ${s.signalTracking?.telegramConfigured ? '' : 'disabled'}>Send Test Telegram</button><small class="module-copy">Sends one test message to the configured Telegram chat. Limited to one test per minute.</small></article></div>`;
+      <div class="module-grid two"><article class="card module-card"><h3>Trading Preferences</h3><label class="module-field">Default Timeframe<select id="defaultTf"><option ${(s.timeframe||$('tfSelect')?.value||'M5')==='M5'?'selected':''}>M5</option><option ${(s.timeframe||$('tfSelect')?.value||'M5')==='M15'?'selected':''}>M15</option></select></label><label class="module-field">Live Risk (%)<input id="settingsRisk" type="number" min="0.1" max="3" step="0.1" value="${localStorage.getItem('riskPct')||1}"></label><label class="module-field">Minimum Confidence<input id="settingsConfidence" type="number" min="80" max="100" value="${localStorage.getItem('minConfidence')||80}"></label><button class="primary module-btn" id="saveSettings">Save Settings</button></article><article class="card module-card"><h3>Connections</h3><div class="connection-row"><span><i class="dot ok"></i>Railway API</span><b class="green">Connected</b></div><div class="connection-row"><span><i class="dot ok"></i>Market Data API</span><b class="green">Active</b></div><div class="connection-row"><span>Broker Execution</span><b>Disabled · Paper Mode</b></div><div class="connection-row"><span>Telegram Alerts</span><b>${s.signalTracking?.telegramConfigured?'Configured':'Needs credentials'}</b></div><div class="connection-row"><span>Active Market Source</span><b>${esc(s.provider)}</b></div><div class="connection-row"><span>Broker Execution</span><b class="${s.bridge?.executionCapable?'green':''}">${s.bridge?.executionCapable?'Armed in MT5':'Not armed'}</b></div><div class="connection-row"><span>AI Model</span><b>${esc(s.model?.version||'2.0-live')}</b></div><div class="notice compact">Entry alerts are sent to Telegram when a new signal with at least 70% confidence is recorded. Broker execution remains disabled.</div><button class="secondary module-btn" id="testTelegram" >Send Test Telegram</button><small class="module-copy">Sends one test message to the configured Telegram chat. Limited to one test per minute.</small></article></div>`;
   }
 
   page.innerHTML = html;
