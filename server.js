@@ -8,6 +8,7 @@ import analyze from './api/analyze.js';
 import dashboard from './api/dashboard.js';
 import { publicMarket } from './lib/market.js';
 import { trackAiSignals } from './lib/signal-journal.js';
+import { sendTelegram } from './lib/telegram.js';
 import { persistMarketZones } from './lib/zone-journal.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -55,6 +56,38 @@ async function migrate() {
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'ai-trader-pro' }));
 app.post('/api/analyze', analyze);
 app.get('/api/dashboard', dashboard);
+
+let telegramTestLastSentAt = 0;
+app.post('/api/telegram/test', async (req, res) => {
+  // Only accept browser requests originating from this exact dashboard host.
+  const origin = req.get('origin');
+  const host = req.get('host');
+  let originHost = '';
+  try { originHost = new URL(origin || '').host; } catch {}
+  if (!origin || originHost !== host) {
+    return res.status(403).json({ ok: false, error: 'Same-origin request required' });
+  }
+  const now = Date.now();
+  const remainingMs = 60000 - (now - telegramTestLastSentAt);
+  if (remainingMs > 0) {
+    return res.status(429).json({ ok: false, error: 'Please wait before sending another test message', retryAfterSeconds: Math.ceil(remainingMs / 1000) });
+  }
+  try {
+    await sendTelegram([
+      '<b>✅ AI TRADER PRO · TEST TELEGRAM</b>',
+      'Koneksi Telegram berhasil.',
+      'Notifikasi limit order dan status trade siap dikirim.',
+      '<i>Test message · Paper tracking only · No broker order</i>'
+    ].join('\\n'));
+    telegramTestLastSentAt = Date.now();
+    console.log('Telegram test notification delivered successfully');
+    res.json({ ok: true, message: 'Test message delivered to Telegram' });
+  } catch (error) {
+    console.error('Telegram test notification failed:', error.message);
+    const status = error.code === 'TELEGRAM_NOT_CONFIGURED' ? 503 : 502;
+    res.status(status).json({ ok: false, error: status === 503 ? error.message : 'Telegram could not deliver the test message. Check bot access and chat ID.' });
+  }
+});
 const mt5Disabled = (_req,res) => res.status(410).json({error:'MT5 bridge and broker execution are disabled. AI Signal / Paper Tracking mode is active.'});
 app.post('/api/bridge/push', mt5Disabled);
 app.get('/api/bridge/commands', mt5Disabled);
