@@ -107,7 +107,7 @@ async function runSignalMonitor() {
   if (signalMonitorRunning || !process.env.DATABASE_URL) return;
   signalMonitorRunning = true;
   try {
-    for (const symbol of ['XAUUSD','BTCUSD']) {
+    for (const symbol of ['XAUUSD']) {
       for (const timeframe of ['M5','M15']) {
         try {
           const market = await publicMarket(symbol,timeframe);
@@ -129,7 +129,7 @@ try {
       void runSignalMonitor();
       const monitor = setInterval(runSignalMonitor, 60000);
       monitor.unref?.();
-      console.log('AI market/zone monitor enabled (M5/M15, XAUUSD + BTCUSD, every 60s); entry tracking restricted to M5/M15.');
+      console.log('AI market/zone monitor enabled (XAUUSD M5/M15, every 60s); entry tracking restricted to M5/M15.');
     }
   });
 } catch (err) {
