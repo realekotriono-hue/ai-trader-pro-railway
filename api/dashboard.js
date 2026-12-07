@@ -3,8 +3,7 @@ import { getActiveAiSignal, getAiSignalStats, getAiSignalHistory } from '../lib/
 import { getLatestStoredZones } from '../lib/zone-journal.js';
 
 export default async function(req,res) {
-  const symbol=['XAUUSD','BTCUSD'].includes(String(req.query?.symbol||'XAUUSD').toUpperCase())
-    ? String(req.query?.symbol||'XAUUSD').toUpperCase() : 'XAUUSD';
+  const symbol='XAUUSD';
   const tf=['M5','M15'].includes(String(req.query?.tf||'M5').toUpperCase())
     ? String(req.query?.tf||'M5').toUpperCase() : 'M5';
   try {
