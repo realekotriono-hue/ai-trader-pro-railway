@@ -4,7 +4,7 @@ import { getLatestStoredZones } from '../lib/zone-journal.js';
 
 export default async function(req,res) {
   const symbol='XAUUSD';
-  const tf=['M5','M15'].includes(String(req.query?.tf||'M5').toUpperCase())
+  const tf=['M3','M5','M15'].includes(String(req.query?.tf||'M5').toUpperCase())
     ? String(req.query?.tf||'M5').toUpperCase() : 'M5';
   try {
     const market=await publicMarket(symbol,tf);
