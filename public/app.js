@@ -178,7 +178,7 @@ function renderModule(section) {
           <div><span>Order Type</span><b>BUY LIMIT / SELL LIMIT at fixed POI price</b></div><div><span>Stop Loss</span><b>SL level from analysis</b></div>
           <div><span>Take Profit</span><b>Single TP at 2R · no TP1 / partial close</b></div><div><span>Confidence filter</span><b>70% minimum</b></div>
           <div><span>Ambiguous candle</span><b>SL first (conservative)</b></div>
-        </div><p class="module-copy">The Railway server monitors XAUUSD and BTCUSD on M5/M15 every 60 seconds. Pending BUY LIMIT / SELL LIMIT setups are simulated only: no market orders, no chasing price, and a fill is recorded only after the exact limit price is touched on a later candle. Results are not broker fills or realized account P/L.</p></article>
+        </div><p class="module-copy">The Railway server monitors XAUUSD only on M5/M15 every 60 seconds. Pending BUY LIMIT / SELL LIMIT setups are simulated only: no market orders, no chasing price, and a fill is recorded only after the exact limit price is touched on a later candle. Results are not broker fills or realized account P/L.</p></article>
       </div>`;
   }
 
