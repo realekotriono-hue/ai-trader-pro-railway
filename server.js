@@ -6,7 +6,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { db } from './db.js';
 import analyze from './api/analyze.js';
 import dashboard from './api/dashboard.js';
-import { publicMarket } from './lib/market.js';
+import { publicMarkets } from './lib/market.js';
 import { trackAiSignals } from './lib/signal-journal.js';
 import { sendTelegram } from './lib/telegram.js';
 import { persistMarketZones } from './lib/zone-journal.js';
@@ -107,14 +107,12 @@ async function runSignalMonitor() {
   if (signalMonitorRunning || !process.env.DATABASE_URL) return;
   signalMonitorRunning = true;
   try {
-    for (const symbol of ['XAUUSD']) {
-      for (const timeframe of ['M3','M5','M15']) {
-        try {
-          const market = await publicMarket(symbol,timeframe);
-          await persistMarketZones(market);
-          await trackAiSignals(market);
-        } catch (error) { console.error('AI signal monitor failed for',symbol,timeframe,error.message); }
-      }
+    const markets = await publicMarkets('XAUUSD',['M3','M5','M15']);
+    for (const market of markets) {
+      try {
+        await persistMarketZones(market);
+        await trackAiSignals(market);
+      } catch (error) { console.error('AI signal monitor failed for','XAUUSD',market.timeframe,error.message); }
     }
   } finally { signalMonitorRunning = false; }
 }
@@ -127,9 +125,9 @@ try {
     console.log(`AI Trader Pro listening on ${port}`);
     if (process.env.DATABASE_URL) {
       void runSignalMonitor();
-      const monitor = setInterval(runSignalMonitor, 60000);
+      const monitor = setInterval(runSignalMonitor, 10000);
       monitor.unref?.();
-      console.log('AI market/zone monitor enabled (XAUUSD M3/M5/M15, every 60s); LIMIT entry tracking only.');
+      console.log('AI market/zone monitor enabled (XAUUSD M3/M5/M15, every 10s); LIMIT entry tracking only.');
     }
   });
 } catch (err) {
