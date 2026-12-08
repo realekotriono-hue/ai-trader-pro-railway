@@ -315,3 +315,4 @@ if ($('beSwitchMain')) $('beSwitchMain').classList.toggle('on', localStorage.get
 if ($('trailSwitchMain')) $('trailSwitchMain').classList.toggle('on', localStorage.getItem('liveTrail') === 'true');
 
 setInterval(() => { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { timeZone:'Asia/Jakarta' }) + ' WIB'; }, 1000);
+setInterval(() => { if (!document.hidden) load(); }, 10000);
